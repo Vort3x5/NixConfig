@@ -5,9 +5,6 @@
 		nixpkgs.url = "github:NixOS/nixpkgs/nixos-26.05";
 		nixpkgs-unstable.url = "github:NixOS/nixpkgs/nixos-unstable";
 
-		# Cursor moves faster than nixpkgs; this flake tracks upstream AppImages (~3x/week).
-		code-cursor-nix.url = "github:jacopone/code-cursor-nix";
-
 		home-manager = {
 			url = "github:nix-community/home-manager/release-26.05";
 			inputs.nixpkgs.follows = "nixpkgs";
@@ -19,7 +16,7 @@
 		};
 	};
 
-	outputs = { self, nixpkgs, nixpkgs-unstable, code-cursor-nix, home-manager, sops-nix, ... }@inputs:
+	outputs = { self, nixpkgs, nixpkgs-unstable, home-manager, sops-nix, ... }@inputs:
 	let
 		system = "x86_64-linux";
 
@@ -28,9 +25,9 @@
 			config.allowUnfree = true;
 		};
 
-		# Shared overlay: Cursor AppImage + alias used by vortex/pkgs-common.nix.
+		# Non-FHS Cursor from nixpkgs (buildVscode) so /etc/nixos is writable in-agent.
 		cursorOverlay = final: prev: {
-			code-cursor = final.cursor;
+			code-cursor = unstable.code-cursor;
 		};
 
 		sharedModules = [
@@ -39,7 +36,6 @@
 			sops-nix.nixosModules.sops
 			({ pkgs, ... }: {
 				nixpkgs.overlays = [
-					code-cursor-nix.overlays.default
 					cursorOverlay
 				];
 			})
