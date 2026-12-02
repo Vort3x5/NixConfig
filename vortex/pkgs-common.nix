@@ -23,6 +23,7 @@
 
 		# Editor
 		neovim vim emacs zathura code-cursor
+		antigravity antigravity-cli antigravity-hub
 
 		# X11
 		bspwm sxhkd polybar rofi
